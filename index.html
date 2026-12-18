@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eCourse Kepabeanan Ekspor Impor</title>
+<meta name="claude:search" content="Aplikasi belajar sederhana (LMS) untuk eCourse Kepabeanan Ekspor Impor berisi 8 modul dan daftar video materi sesuai urutan belajar. Pengguna memilih modul, membuka video di YouTube, mencentang materi yang sudah ditonton, dan melihat progres belajar. Tampilan putih-hitam dengan aksen merah oranye, seperti daftar kursus online atau silabus interaktif.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f3ece8);--mut:light-dark(#5d5d5d,#b3a8a2);--line:light-dark(#e4e4e4,#2e2522);--soft:light-dark(#f6f5f4,#1c1512);--acc:light-dark(#ff4a1c,#ff6a40);--accInk:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{background:var(--acc);color:var(--accInk);overflow:hidden;position:relative}
+header.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;padding-top:28px;padding-bottom:24px}
+header.top h1{font-size:clamp(32px,5.2vw,52px)}
+header.top p{margin:8px 0 0;max-width:60ch;opacity:.92}
+.stat{text-align:right}
+.stat .num{font-size:clamp(56px,9vw,104px)}
+.stat small{display:block;font-size:14px;opacity:.92}
+.bar{height:10px;background:rgba(0,0,0,.2);margin-top:18px}
+.bar i{display:block;height:100%;background:#111;width:0;transition:width .4s}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.tools button{background:#111;color:#fff;border:0;padding:0 18px;min-height:44px;font-weight:600;cursor:pointer}
+.tools button.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.8)}
+@media(max-width:640px){header.top .wrap{grid-template-columns:1fr}.stat{text-align:left}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>eCourse Kepabeanan Ekspor Impor</h1>
+      <p>Materi video sesuai urutan belajar di sistem, plus fokus Ujian Ahli Kepabeanan (SAK). Centang video yang sudah ditonton untuk mencatat progres.</p>
+      <div class="tools">
+        <button id="resume">Lanjutkan belajar</button>
+        <button id="reset" class="ghost">Reset progres</button>
+      </div>
+    </div>
+    <div class="stat">
+      <div class="num" id="pct">0%</div>
+      <small id="pctTxt">0 dari 0 video selesai</small>
+    </div>
+  </div>
+  <div class="bar"><i id="pctBar"></i></div>
+</header>
+
+<style>
+main.wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:32px;padding-top:28px;padding-bottom:60px}
+nav.mods{display:flex;flex-direction:column;gap:2px;align-self:start;position:sticky;top:12px}
+nav.mods a{display:block;text-decoration:none;padding:12px 14px;border-left:4px solid transparent;background:var(--soft)}
+nav.mods a.on{border-left-color:var(--acc);background:light-dark(#fff1ec,#2a1712)}
+nav.mods b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+nav.mods span{font-size:13px;color:var(--mut)}
+nav.mods .mb{height:4px;background:var(--line);margin-top:8px}
+nav.mods .mb i{display:block;height:100%;background:var(--acc)}
+@media(max-width:860px){main.wrap{grid-template-columns:1fr}nav.mods{position:static;flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory}nav.mods a{flex:0 0 210px;scroll-snap-align:start;border-left:0;border-bottom:4px solid transparent}nav.mods a.on{border-bottom-color:var(--acc)}}
+</style>
+<main class="wrap">
+  <nav class="mods" id="mods" aria-label="Daftar modul"></nav>
+
+  <style>
+  .mhead{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;border-bottom:3px solid var(--ink);padding-bottom:14px}
+  .mhead h2{font-size:clamp(30px,4vw,44px)}
+  .mhead .meta{color:var(--mut);font-size:14px;margin-top:6px}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .filters input{font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--bg);width:220px}
+  .seg{display:flex;border:1px solid var(--line)}
+  .seg button{background:none;border:0;min-height:44px;padding:0 12px;cursor:pointer;font-size:14px}
+  .seg button.on{background:var(--ink);color:var(--bg)}
+  .sec{margin-top:26px}
+  .sec h3{font-size:22px;display:flex;justify-content:space-between;gap:12px}
+  .sec h3 small{font:500 13px "Instrument Sans",sans-serif;color:var(--mut);white-space:nowrap}
+  ul.vids{list-style:none;margin:10px 0 0;padding:0}
+  ul.vids li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+  ul.vids li.done .t{color:var(--mut);text-decoration:line-through}
+  ul.vids li.next{background:light-dark(#fff6f2,#22140f)}
+  .chk{width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+  .chk input{width:22px;height:22px;accent-color:var(--acc);cursor:pointer}
+  .t{font-weight:500}
+  .t small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+  .play{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+  .play:hover{background:var(--acc);color:#fff}
+  .empty{padding:14px;background:var(--soft);color:var(--mut);margin-top:10px}
+  .note{font-size:13px;color:var(--acc)}
+  .pager{display:flex;justify-content:space-between;gap:10px;margin-top:32px}
+  .pager button{min-height:44px;padding:0 16px;border:2px solid var(--ink);background:none;font-weight:600;cursor:pointer}
+  .pager button:disabled{opacity:.3;cursor:default}
+  @media(max-width:520px){ul.vids li{grid-template-columns:44px minmax(0,1fr)}.play{grid-column:2;justify-self:start;min-height:40px}.filters input{width:100%}}
+  </style>
+  <section id="view" aria-live="polite"></section>
+</main>
+
+<script>
+{
+const M=[
+{t:"Undang Undang Pabean",s:[{n:"",v:[
+["Overview Materi UU Kepabeanan",8,"w00QGBB7h1U"],["Konsep Dasar Kepabeanan",16,"B4J-TVd7ZBU"],["Impor dan Ekspor",15,"xVVw1u-QPBg"],["Pengangkutan",27,"J3R9nwpLiCw"],["Bea Masuk",20,"sRUikq40opQ"],["Fasilitas Kepabeanan",17,"E5QzT8kWCHo"],["Pembayaran dan Jaminan",13,"r7dFJBdm6yI"],["Wewenang Pabean",20,"19LH1ERcg_M"],["Keberatan dan Banding",11,"7y5CQo_7Ebc"],["Pidana Kepabeanan",16,"61XiUnkysvA"]]}]},
+{t:"Tata Laksana Impor",s:[
+{n:"Overview",v:[["Overview Materi Tata Laksana Kepabeanan Impor",8,"9WGco0fQj00"]]},
+{n:"Kedatangan, Pembongkaran dan Penimbunan",v:[["Materi 1",15,"gMVRxTrp4Ck"],["Materi 2",12,"4UklHKiYiYA"],["Materi 3",13,"f_Wf5NaT15U"],["Materi 4",11,"q9ViOmBd8Fw"],["Materi 5",8,"W5qAaPLBv-k"]]},
+{n:"Pemberitahuan Impor Barang",v:[["Materi 1",8,"IHYXTkz9ziY"],["Materi 2",11,"5UXNdsDrOyE"],["Materi 3",14,"OUcdp_mAsbs"],["Materi 4",19,"bJPhu6BUyIU"],["Materi 5",16,"3XslTh_AaOo"],["Materi 6",15,"bqzrydC1gms"],["Materi 7",18,"TWCEmL9htMA"],["Materi 8",16,"owf97ZMtFWU"],["Materi 9",25,"Pml0jlVYChA"],["Materi 10",20,"kHCBZ8KqTts"],["Materi 11",5,"O0U0Y7ihSNE"]]},
+{n:"Pemberitahuan Impor Barang Non PIB",v:[["Materi 1",18,"FFS9KeDq1bA"],["Materi 2",15,"Xstt7uS8eAQ"],["Materi 3",16,"qlcGr4F2bK8"],["Materi 4",12,"7aksEorBunI"],["Materi 5",12,"X2Fggmy-BoQ"],["Materi 6",16,"SsBhwyBnvUo"],["Materi 7",16,"1qXoeoF2vI0"]]},
+{n:"Pemberitahuan Impor Barang Sementara Umum",v:[["Materi 1",9,"hlVvNHqdPY8"],["Materi 2",14,"Mgs335-vFgk"],["Materi 3",16,"4CBMC0QN-Wk"],["Materi 4",17,"pHirXSkD8Mg"]]}]},
+{t:"Tata Laksana Ekspor",s:[
+{n:"Overview",v:[["Overview Materi Tata Laksana Ekspor",6,"Lv_mWPhOetE"]]},
+{n:"Konsep Ekspor dan Pemberitahuan Ekspor",v:[["Materi 1",12,"hZvJ_cxk1lI"],["Materi 2",10,"9ol_NLDGmEs"],["Materi 3",9,"XPsoViu7GgE"],["Materi 4",10,"Uhy9lFx59iY"]]},
+{n:"Pengajuan dan Penelitian Dokumen PEB",v:[["Materi 1",6,"WsbttoPdRRo"],["Materi 2",9,"GKRPWdNFciw"],["Materi 3",7,"8-P1WOsSDRE"]]},
+{n:"Pemeriksaan Barang Ekspor",v:[["Materi 1",7,"aME3FDxOhIA"],["Materi 2",10,"_jqkvXRRjuk"]]},
+{n:"Penimbunan, Pemuatan dan Keberangkatan Barang Ekspor",v:[["Materi 1",7,"HT8p90vVs2M"],["Materi 2",9,"uWhTObR739I"],["Materi 3",8,"lhh48B0MQ4o"]]},
+{n:"Tindak Lanjut PEB",v:[["Materi 1",5,"TQzZeiMQw4I"],["Materi 2",8,"ZJNWejlhDpg"],["Materi 3",6,"i-nd9paArjM"],["Materi 4",7,"d9pynHdD6ok"]]},
+{n:"Barang Ekspor Terkena Bea Keluar",v:[["Materi 1",9,"jVeZKEPAgqo"],["Materi 2",15,"WAu61kldZMM"],["Materi 3",5,"I7VfV3fCTYw"],["Materi 4",8,"KjoHQXV-i4E"]]},
+{n:"Update Materi Tata Laksana Ekspor & Lartas 2025",v:[]}]},
+{t:"Fasilitas Kepabeanan",s:[
+{n:"Overview & Konsep",v:[["Overview Materi Fasilitas Kepabeanan",4,"YLvKqhN7DpY"],["Konsep Fasilitas Kepabeanan dan Dampak Ekonomi",6,"qMY5qjSnoc8"]]},
+{n:"Fasilitas Prosedural/Kemudahan Layanan",v:[["Materi 1",10,"OrTgPph3U5k"],["Materi 2",8,"iafTpEJnm7k"],["Materi 3",7,"crX7W0tNKiQ"],["Materi 4",10,"i9QgsBRli9Y"],["Materi 5",9,"ubq9z_ZLKQA"]]},
+{n:"Fasilitas Fiskal Impor Sementara",v:[["Materi 1",11,"nFrhT-CcYcc"],["Materi 2",9,"VWrQpa8dpfQ"]]},
+{n:"Free Trade Zone",v:[["Materi 1",12,"0BQnSlihnP8"]]},
+{n:"Tarif Preferensial dalam Rangka Free Trade Agreement",v:[["Materi 1",9,"kJqCZBVDLkk"],["Materi 2",10,"lVDYw2KcJPE"],["Materi 3",8,"RhzSEaG04fc"],["Materi 4",9,"n80XgIfX3pU"]]},
+{n:"Pembebasan Pasal 25",v:[["Materi 1",11,"8Yy-dS8IZSo"],["Materi 2",10,"Q894k0CMHl4"],["Materi 3",10,"sJs-JcONDKQ"],["Materi 4",11,"M93w351EXPw"],["Materi 5",9,"i09ZX7Arvbk"]]},
+{n:"Pembebasan atau Keringanan Pasal 26",v:[["Materi 1",16,"owK1NSUKxnk"],["Materi 2",11,"lR2wpLAKUeY"],["Materi 3",12,"15O159XD1P8"],["Materi 4",9,"OmRyu4L76SU"]]},
+{n:"Materi Fasilitas Updated 2025",v:[["Fasilitas updated 2025 by Yusi Riza",0,"8QWprE4wXpM"]]}]},
+{t:"Tempat Penimbunan Berikat",s:[
+{n:"Overview & Konsep",v:[["Overview Materi Tempat Penimbunan Berikat",9,"LGp6d2PJ1ZE"],["Konsep Tempat Penimbunan Berikat",24,"1qX0SF6r1oA"]]},
+{n:"Kawasan Berikat",v:[["Materi 1",19,"1P5YTYynz94"],["Materi 2",17,"5Yti-mO2HGs"],["Materi 3",8,"6Ir0c3TiKUY"],["Materi 4",8,"495kazaN7HY"]]},
+{n:"Gudang Berikat",v:[["Materi 1",6,"L8N8tDGhCZw"],["Materi 2",18,"9TQSKCyB2ic","Di sistem tertulis “Materi 1”"],["Materi 3",5,"YJhm9EAEMHA"]]},
+{n:"Toko Bebas Bea",v:[["Materi 1",13,"oCkFzY609Po"]]},
+{n:"Tempat Penyelenggaraan Pameran Berikat",v:[["Materi 1",9,"PD0ags8cCDg"]]},
+{n:"Pusat Logistik Berikat",v:[["Materi 1",7,"NuOs1FHxUQ0"],["Materi 2",15,"1JE4V-LSXKA"],["Materi 3",8,"37M0knr5Mdk"]]},
+{n:"Tempat Lelang Berikat dan Kawasan Daur Ulang Berikat",v:[["Materi 1",16,"9qssGbnPMQ0"]]},
+{n:"Update Materi TPB 2025",v:[["Materi TPB Updated 2025",300,"cwro5VNyzo","ID video di PDF tampak terpotong (10 karakter); link mungkin tidak terbuka"]]}]},
+{t:"Klasifikasi Barang",s:[{n:"",v:[
+["Section 1: Pengantar Klasifikasi Barang — Pengenalan dan Pemahaman Struktur HS",265,"-Hc5d0_ESlU"],
+["Section 2: Mengenal Struktur HS dan Nota Penelitian Klasifikasi — Cara Pembuatan Nota Klasifikasi",237,"-DOwwb0vbF8"],
+["Section 3: Latihan Teknik Klasifikasi — Menentukan Klasifikasi Barang Secara Praktis",196,"8u9P9XWkMdo"]]}]},
+{t:"Bimbel Kepabeanan Ujian SAK",s:[{n:"",v:[["Bimbel Essay Hitungan",360,"s_LXXWyx3aQ"]]}]},
+{t:"Bimbel Klasifikasi Ujian SAK",s:[{n:"",v:[["Bimbel Klasifikasi Part-01",160,"rXLZ6a3GQlg"],["Bimbel Klasifikasi Part-02",160,"1SwYGZUvp5M"]]}]}
+];
+
+const KEY="kepabeanan-lms-done";
+let done={};
+try{done=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){done={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dur=m=>!m?"durasi –":m>=60?`${Math.floor(m/60)} j ${m%60?m%60+" mnt":""}`.trim():m+" mnt";
+const all=[];M.forEach((m,mi)=>m.s.forEach(s=>s.v.forEach(v=>all.push({mi,s:s.n,t:v[0],m:v[1],id:v[2],note:v[3]}))));
+const ofMod=mi=>all.filter(v=>v.mi===mi);
+let cur=0,filter="all",q="";
+const $=i=>document.getElementById(i);
+
+function nextVid(){return all.find(v=>!done[v.id])}
+
+function header(){
+  const n=all.filter(v=>done[v.id]).length,p=Math.round(n/all.length*100);
+  $("pct").textContent=p+"%";
+  $("pctTxt").textContent=`${n} dari ${all.length} video selesai`;
+  $("pctBar").style.width=p+"%";
+}
+function nav(){
+  $("mods").innerHTML=M.map((m,i)=>{
+    const vs=ofMod(i),d=vs.filter(v=>done[v.id]).length,p=vs.length?d/vs.length*100:0;
+    return `<a href="#m${i+1}" class="${i===cur?"on":""}"><b>${i+1}. ${esc(m.t)}</b><span>${d}/${vs.length} video · ${dur(vs.reduce((a,v)=>a+v.m,0))}</span><div class="mb"><i style="width:${p}%"></i></div></a>`}).join("");
+}
+function view(){
+  const m=M[cur],vs=ofMod(cur),nx=nextVid();
+  const mins=vs.reduce((a,v)=>a+v.m,0),d=vs.filter(v=>done[v.id]).length;
+  const ok=v=>(filter==="all"||(filter==="done")===!!done[v[2]])&&(!q||(v[0]+" ").toLowerCase().includes(q));
+  const secs=m.s.map(s=>{
+    const items=s.v.filter(ok);
+    if(s.v.length&&!items.length)return"";
+    if(!s.v.length&&(filter!=="all"||q))return"";
+    const sd=s.v.filter(v=>done[v[2]]).length;
+    return `<div class="sec">${s.n?`<h3>${esc(s.n)}<small>${s.v.length?sd+"/"+s.v.length:""}</small></h3>`:""}
+    ${s.v.length?`<ul class="vids">${items.map(v=>`<li class="${done[v[2]]?"done":""} ${nx&&nx.id===v[2]?"next":""}">
+      <label class="chk" title="Tandai selesai"><input type="checkbox" data-id="${esc(v[2])}" ${done[v[2]]?"checked":""} aria-label="Tandai selesai: ${esc(v[0])}"></label>
+      <div class="t">${esc(v[0])}<small>${dur(v[1])}${nx&&nx.id===v[2]?" · berikutnya":""}</small>${v[3]?`<div class="note">${esc(v[3])}</div>`:""}</div>
+      <a class="play" href="https://www.youtube.com/watch?v=${encodeURIComponent(v[2])}" target="_blank" rel="noopener" data-open="${esc(v[2])}">▶ Tonton</a></li>`).join("")}</ul>`:`<div class="empty">Belum ada video di bagian ini.</div>`}</div>`}).join("");
+  $("view").innerHTML=`<div class="mhead"><div><h2>${cur+1}. ${esc(m.t)}</h2><div class="meta">${vs.length} video · total ${dur(mins)} · ${d} selesai</div></div>
+    <div class="filters"><input id="q" type="search" placeholder="Cari materi…" value="${esc(q)}" aria-label="Cari materi">
+    <div class="seg" role="group" aria-label="Filter">${[["all","Semua"],["todo","Belum"],["done","Selesai"]].map(([k,l])=>`<button data-f="${k}" class="${filter===k?"on":""}">${l}</button>`).join("")}</div></div></div>
+    ${secs||`<div class="empty">Tidak ada materi yang cocok.</div>`}
+    <div class="pager"><button id="prev" ${cur===0?"disabled":""}>← Modul sebelumnya</button><button id="next" ${cur===M.length-1?"disabled":""}>Modul berikutnya →</button></div>`;
+}
+function render(){header();nav();view()}
+function go(i){cur=Math.max(0,Math.min(M.length-1,i));if(location.hash!=="#m"+(cur+1))location.hash="m"+(cur+1);else render()}
+
+$("view").addEventListener("change",e=>{const id=e.target.dataset.id;if(!id)return;if(e.target.checked)done[id]=1;else delete done[id];save();render()});
+$("view").addEventListener("click",e=>{
+  const f=e.target.closest("[data-f]");if(f){filter=f.dataset.f;view();return}
+  if(e.target.id==="prev")go(cur-1);
+  if(e.target.id==="next")go(cur+1);
+});
+$("view").addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value.toLowerCase().trim();const pos=e.target.selectionStart;view();const n=$("q");n.focus();n.setSelectionRange(pos,pos)}});
+$("resume").addEventListener("click",()=>{const nx=nextVid();if(!nx)return;filter="all";q="";go(nx.mi);setTimeout(()=>document.querySelector("li.next")?.scrollIntoView({block:"center"}),50)});
+$("reset").addEventListener("click",()=>{const b=$("reset");if(b.dataset.c){done={};save();delete b.dataset.c;b.textContent="Reset progres";render()}else{b.dataset.c=1;b.textContent="Yakin? Klik lagi";setTimeout(()=>{delete b.dataset.c;b.textContent="Reset progres"},3000)}});
+function fromHash(){const m=/^#m(\d+)$/.exec(location.hash);cur=m?Math.max(0,Math.min(M.length-1,m[1]-1)):cur;render()}
+addEventListener("hashchange",fromHash);
+addEventListener("claude:export",e=>e.detail.setRows("#view",all.map(v=>({"Modul":(v.mi+1)+". "+M[v.mi].t,"Bagian":v.s,"Materi":v.t,"Durasi (menit)":String(v.m||""),"Link":"https://www.youtube.com/watch?v="+v.id,"Selesai":done[v.id]?"Ya":"Belum"}))));
+fromHash();
+}
+</script>
+</body>
+</html>
